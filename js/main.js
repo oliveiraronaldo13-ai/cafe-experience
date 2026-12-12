@@ -1,116 +1,398 @@
+
 import { produtos } from "./produtos.js";
 
 import {
     carrinho,
     adicionarProduto,
     removerProduto,
+    contarUnidades,
     calcularTotal
 } from "./carrinho.js";
 
-console.log("Café Experience iniciado!");
+/* ========================================
+   1. CONFIGURAÇÕES
+======================================== */
 
-console.table(produtos);
+const numeroWhatsApp = 5575992398721;
+const nomeCliente = "Visitante";
 
-// Testando o carrinho
-adicionarProduto(1);
-adicionarProduto(2);
+const formatoReal = new Intl.NumberFormat("pt-BR", {
+    style: "currency",
+    currency: "BRL"
+});
 
-console.log("Produtos no carrinho:");
-console.table(carrinho);
+/* ========================================
+   2. ELEMENTOS DO HTML
+======================================== */
 
-console.log("Total da compra:");
-console.log(calcularTotal());
+const header = document.querySelector(".header");
+const botaoMenu = document.querySelector("#botao-menu");
+const menu = document.querySelector("#menu-principal");
 
-removerProduto(0);
-
-console.log("Carrinho após remoção:");
-console.table(carrinho);
-
-console.log("Novo total:");
-console.log(calcularTotal());
-
-
-import {
-    carrinho,
-    adicionarProduto,
-    removerProduto,
-    calcularTotal
-} from "./carrinho.js";
-
-// Elementos do HTML
-const botoesAdicionar = document.querySelectorAll(".add-to-cart");
-const listaCarrinho = document.querySelector("#lista-carrinho");
+const gaveta = document.querySelector("#carrinho");
+const lista = document.querySelector("#lista-carrinho");
+const totalElemento = document.querySelector("#total-carrinho");
 const contadorCarrinho = document.querySelector("#quantidade-carrinho");
-const totalCarrinho = document.querySelector("#total-carrinho");
+const botaoCarrinho = document.querySelector("#abrir-carrinho");
+const botaoFechar = document.querySelector("#fechar-carrinho");
+const statusCarrinho = document.querySelector("#status-carrinho");
+const aviso = document.querySelector("#aviso");
+const botaoFinalizar = document.querySelector("#finalizar-pedido");
+const mensagemPedido = document.querySelector("#mensagem-pedido");
 
-// Atualizar a interface
-function atualizarInterface() {
+const linkWhatsApp = document.querySelector(
+    '.contact-actions a[href^="https://wa.me/"]'
+);
 
-    listaCarrinho.innerHTML = "";
+/* ========================================
+   3. AVISOS
+======================================== */
 
-    carrinho.forEach(function(produto, indice) {
+let temporizadorAviso;
 
-        listaCarrinho.innerHTML += `
-            <div class="item-carrinho">
-                <p>${produto.nome} - R$ ${produto.preco.toFixed(2)}</p>
+function mostrarAviso(mensagem) {
+    aviso.textContent = mensagem;
+    aviso.classList.add("is-visible");
 
-                <button class="remover-produto"
-                    data-indice="${indice}">
+    clearTimeout(temporizadorAviso);
+
+    temporizadorAviso = setTimeout(function() {
+        aviso.classList.remove("is-visible");
+    }, 3500);
+}
+
+/* ========================================
+   4. INTERFACE DO CARRINHO
+======================================== */
+
+function criarItem(produto, quantidade) {
+    return `
+        <li class="item-carrinho">
+            <div>
+                <p class="item-nome">${produto.nome}</p>
+                <p class="item-preco">
+                    ${formatoReal.format(produto.preco)} cada
+                </p>
+            </div>
+
+            <p class="item-subtotal">
+                ${formatoReal.format(produto.preco * quantidade)}
+            </p>
+
+            <div class="item-controles">
+                <div class="quantidade">
+
+                    <button type="button"
+                        data-acao="diminuir"
+                        data-id="${produto.id}"
+                        aria-label="Diminuir ${produto.nome}">
+                        −
+                    </button>
+
+                    <span>${quantidade}</span>
+
+                    <button type="button"
+                        data-acao="aumentar"
+                        data-id="${produto.id}"
+                        aria-label="Aumentar ${produto.nome}">
+                        +
+                    </button>
+
+                </div>
+
+                <button type="button"
+                    class="remover-produto"
+                    data-acao="remover"
+                    data-id="${produto.id}">
                     Remover
                 </button>
             </div>
-        `;
+        </li>
+    `;
+}
 
+function atualizarCarrinho() {
+    let itens = "";
+
+    produtos.forEach(function(produto) {
+        const quantidade = contarUnidades(produto.id);
+
+        if (quantidade > 0) {
+            itens += criarItem(produto, quantidade);
+        }
     });
 
-    if (carrinho.length === 0) {
-        listaCarrinho.innerHTML = "<p>Seu carrinho está vazio.</p>";
-    }
+    lista.innerHTML = itens
+        ? `<ul>${itens}</ul>`
+        : '<p class="cart-empty">Seu carrinho está vazio.</p>';
+
+    totalElemento.textContent = formatoReal.format(calcularTotal());
 
     contadorCarrinho.textContent = carrinho.length;
 
-    totalCarrinho.textContent = calcularTotal().toFixed(2);
+    botaoFinalizar.disabled = carrinho.length === 0;
+
+    mensagemPedido.textContent = "";
+
+    botaoCarrinho.setAttribute(
+        "aria-label",
+        `Carrinho, ${carrinho.length} ${
+            carrinho.length === 1 ? "item" : "itens"
+        }`
+    );
 }
 
-// Adicionar produtos
-botoesAdicionar.forEach(function(botao) {
+/* ========================================
+   5. ADICIONAR PRODUTOS
+======================================== */
+
+document.querySelectorAll(".add-to-cart").forEach(function(botao) {
 
     botao.addEventListener("click", function() {
 
         const id = Number(botao.dataset.id);
 
-        adicionarProduto(id);
+        const produto = adicionarProduto(id);
 
-        atualizarInterface();
+        if (!produto) return;
+
+        atualizarCarrinho();
+
+        mostrarAviso(
+            `${produto.nome} adicionado ao carrinho!`
+        );
 
     });
 
 });
 
-// Remover produtos
-listaCarrinho.addEventListener("click", function(evento) {
+/* ========================================
+   6. CONTROLES DO CARRINHO
+======================================== */
 
-    if (evento.target.classList.contains("remover-produto")) {
+lista.addEventListener("click", function(evento) {
 
-        const indice = Number(evento.target.dataset.indice);
+    const botao = evento.target.closest("button[data-acao]");
 
-        removerProduto(indice);
+    if (!botao) return;
 
-        atualizarInterface();
+    const { acao, id } = botao.dataset;
+
+    const idProduto = Number(id);
+
+    if (acao === "aumentar") {
+        adicionarProduto(idProduto);
+    }
+
+    if (acao === "diminuir") {
+        removerProduto(idProduto, false);
+    }
+
+    if (acao === "remover") {
+        removerProduto(idProduto, true);
+    }
+
+    atualizarCarrinho();
+
+    const mesmoBotao = lista.querySelector(
+        `[data-acao="${acao}"][data-id="${id}"]`
+    );
+
+    (mesmoBotao || botaoFechar).focus();
+
+    statusCarrinho.textContent =
+        `Carrinho atualizado. Total: ${totalElemento.textContent}`;
+
+});
+
+/* ========================================
+   7. ABRIR E FECHAR CARRINHO
+======================================== */
+
+botaoCarrinho.addEventListener("click", function() {
+
+    fecharMenu();
+
+    aviso.classList.remove("is-visible");
+
+    gaveta.showModal();
+
+});
+
+botaoFechar.addEventListener("click", function() {
+    gaveta.close();
+});
+
+document.querySelector("#continuar-comprando")
+    .addEventListener("click", function() {
+        gaveta.close();
+    });
+
+gaveta.addEventListener("click", function(evento) {
+
+    if (evento.target === gaveta) {
+        gaveta.close();
+    }
+
+});
+
+/* ========================================
+   8. PEDIDO PELO WHATSAPP
+======================================== */
+
+function montarMensagem() {
+
+    const linhas = [];
+
+    produtos.forEach(function(produto) {
+
+        const quantidade = contarUnidades(produto.id);
+
+        if (quantidade > 0) {
+
+            const subtotal = produto.preco * quantidade;
+
+            linhas.push(
+                `• ${quantidade}x ${produto.nome}: ${formatoReal.format(subtotal)}`
+            );
+
+        }
+
+    });
+
+    return [
+        "Olá! Gostaria de fazer um pedido no Café Experience:",
+        "",
+        ...linhas,
+        "",
+        `*Total: ${formatoReal.format(calcularTotal())}*`
+    ].join("\n");
+
+}
+
+botaoFinalizar.addEventListener("click", function() {
+
+    if (!/^55\d{10,11}$/.test(numeroWhatsApp)) {
+
+        mensagemPedido.textContent =
+            "O número de WhatsApp da loja ainda não foi configurado.";
+
+        return;
+
+    }
+
+    const endereco =
+        `https://wa.me/${numeroWhatsApp}?text=${encodeURIComponent(montarMensagem())}`;
+
+    window.open(endereco, "_blank", "noopener");
+
+});
+
+linkWhatsApp.href = `https://wa.me/${numeroWhatsApp}`;
+
+/* ========================================
+   9. MENU E CABEÇALHO
+======================================== */
+
+function fecharMenu() {
+
+    botaoMenu.setAttribute("aria-expanded", "false");
+
+    header.classList.remove("menu-open");
+
+}
+
+botaoMenu.addEventListener("click", function() {
+
+    const aberto =
+        botaoMenu.getAttribute("aria-expanded") === "true";
+
+    botaoMenu.setAttribute("aria-expanded", String(!aberto));
+
+    header.classList.toggle("menu-open", !aberto);
+
+});
+
+menu.addEventListener("click", function(evento) {
+
+    if (evento.target.closest("a")) {
+        fecharMenu();
+    }
+
+});
+
+document.addEventListener("keydown", function(evento) {
+
+    if (
+        evento.key === "Escape" &&
+        header.classList.contains("menu-open")
+    ) {
+
+        fecharMenu();
+
+        botaoMenu.focus();
 
     }
 
 });
 
-// Botão de contato
-const botaoContato = document.querySelector("#btn-contato");
+/* ========================================
+   10. DESTAQUE DA SEÇÃO ATUAL
+======================================== */
 
-if (botaoContato) {
-    botaoContato.addEventListener("click", function() {
-        alert("Olá, Ronaldo! Que bom ter você no Café Experience! ☕");
+const linksMenu = menu.querySelectorAll("a");
+
+const observador = new IntersectionObserver(function(entradas) {
+
+    entradas.forEach(function(entrada) {
+
+        if (!entrada.isIntersecting) return;
+
+        linksMenu.forEach(function(link) {
+
+            if (link.getAttribute("href") === `#${entrada.target.id}`) {
+
+                link.setAttribute("aria-current", "true");
+
+            } else {
+
+                link.removeAttribute("aria-current");
+
+            }
+
+        });
+
     });
-}
 
-atualizarInterface();
+}, {
+    rootMargin: "-45% 0px -50% 0px"
+});
+
+document.querySelectorAll("main section[id]").forEach(function(secao) {
+
+    observador.observe(secao);
+
+});
+
+/* ========================================
+   11. CONTATO
+======================================== */
+
+document.querySelector("#btn-contato")
+    .addEventListener("click", function() {
+
+        mostrarAviso(
+            `Olá, ${nomeCliente}! Que bom ter você no Café Experience! ☕`
+        );
+
+    });
+
+/* ========================================
+   12. INICIALIZAÇÃO
+======================================== */
+
+document.documentElement.classList.add("js");
+
+atualizarCarrinho();
 
 console.log("Café Experience iniciado com sucesso!");
