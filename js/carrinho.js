@@ -1,7 +1,48 @@
 
 import { produtos } from "./produtos.js";
 
-export const carrinho = [];
+// Nome utilizado para identificar o carrinho no navegador
+const CHAVE_CARRINHO = "cafeExperienceCarrinho";
+
+// Recupera os produtos salvos
+function carregarCarrinho() {
+    try {
+        const dadosSalvos = localStorage.getItem(CHAVE_CARRINHO);
+
+        if (!dadosSalvos) {
+            return [];
+        }
+
+        const idsSalvos = JSON.parse(dadosSalvos);
+
+        if (!Array.isArray(idsSalvos)) {
+            return [];
+        }
+
+        // Recupera os produtos do catálogo pelos seus IDs
+        return idsSalvos
+            .filter(id => Number.isInteger(id))
+            .map(id => produtos.find(produto => produto.id === id))
+            .filter(produto => produto !== undefined);
+
+    } catch (erro) {
+        console.error("Não foi possível recuperar o carrinho:", erro);
+        return [];
+    }
+}
+
+// Salva apenas os IDs dos produtos
+function salvarCarrinho() {
+    const ids = carrinho.map(produto => produto.id);
+
+    localStorage.setItem(
+        CHAVE_CARRINHO,
+        JSON.stringify(ids)
+    );
+}
+
+// O carrinho começa com os dados recuperados
+export const carrinho = carregarCarrinho();
 
 // Adiciona um produto
 export function adicionarProduto(id) {
@@ -15,6 +56,8 @@ export function adicionarProduto(id) {
     }
 
     carrinho.push(produto);
+
+    salvarCarrinho();
 
     return produto;
 }
@@ -37,6 +80,8 @@ export function removerProduto(id, todas = false) {
             }
         }
     }
+
+    salvarCarrinho();
 }
 
 // Calcula o valor total
