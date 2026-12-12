@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Café Experience: descubra uma experiência única através de cafés especiais, sabores marcantes e momentos inesquecíveis.">
+    <meta name="author" content="Café Experience">
+    <meta name="theme-color" content="#21150F">
+
+    <title>Café Experience | Uma experiência além do café</title>
+
+    <!-- Fontes -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="preconnect" href="https://images.unsplash.com">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Estilos e comportamento -->
+    <link rel="stylesheet" href="style.css">
+    <script src="script.js" defer></script>
+</head>
+
+<body>
+
+    <a href="#conteudo" class="skip-link">Pular para o conteúdo</a>
+
+    <!-- CABEÇALHO -->
+    <header class="header">
+        <div class="container header-inner">
+
+            <a href="#inicio" class="logo" aria-label="Café Experience - Página inicial">
+                Café <span>Experience</span>
+            </a>
+
+            <!-- Menu principal -->
+            <nav class="navigation" id="menu-principal" aria-label="Menu principal">
+                <ul>
+                    <li><a href="#inicio">Início</a></li>
+                    <li><a href="#historia">Nossa História</a></li>
+                    <li><a href="#produtos">Produtos</a></li>
+                    <li><a href="#contato">Contato</a></li>
+                </ul>
+            </nav>
+
+            <div class="header-actions">
+                <!-- Abre o carrinho -->
+                <button type="button" class="cart-button" id="abrir-carrinho" aria-haspopup="dialog" aria-controls="carrinho">
+                    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                        <path d="M6 8h12l1 12H5L6 8Z" />
+                        <path d="M9 9V7a3 3 0 0 1 6 0v2" />
+                    </svg>
+                    <span class="cart-label">Carrinho</span>
+                    <span class="cart-badge" id="quantidade-carrinho">0</span>
+                </button>
+
+                <!-- Menu do celular -->
+                <button type="button" class="menu-toggle" id="botao-menu" aria-expanded="false" aria-controls="menu-principal">
+                    <span class="sr-only">Menu</span>
+                    <span class="menu-bars" aria-hidden="true"></span>
+                </button>
+            </div>
+
+        </div>
+    </header>
+
+
+    <main id="conteudo">
+
+        <!-- SEÇÃO PRINCIPAL / HERO -->
+        <section class="hero" id="inicio" aria-labelledby="titulo-hero">
+            <div class="container hero-grid">
+
+                <div class="hero-content">
+                    <p class="eyebrow">Mais que café, uma experiência</p>
+
+                    <h1 id="titulo-hero">O verdadeiro sabor de <em>cada momento.</em></h1>
+
+                    <p class="hero-text">
+                        Descubra o prazer de apreciar cafés especiais,
+                        preparados para transformar momentos simples
+                        em experiências extraordinárias.
+                    </p>
+
+                    <div class="hero-actions">
+                        <a href="#produtos" class="btn btn-primary">Conheça nossos cafés</a>
+                        <a href="#historia" class="btn btn-ghost">Nossa história</a>
+                    </div>
+                </div>
+
+                <figure class="hero-media">
+                    <img
+                        src="https://images.unsplash.com/photo-1510707577719-ae7c14805e3a?w=900&q=80&auto=format"
+                        srcset="https://images.unsplash.com/photo-1510707577719-ae7c14805e3a?w=500&q=80&auto=format 500w,
+                                https://images.unsplash.com/photo-1510707577719-ae7c14805e3a?w=900&q=80&auto=format 900w,
+                                https://images.unsplash.com/photo-1510707577719-ae7c14805e3a?w=1200&q=80&auto=format 1200w"
+                        sizes="(max-width: 900px) 90vw, 520px"
+                        width="900" height="1080"
+                        alt="Café espresso recém-preparado"
+                        fetchpriority="high">
+                </figure>
+
+            </div>
+        </section>
+
+
+        <!-- APRESENTAÇÃO DA MARCA -->
+        <section class="section about" id="historia" aria-labelledby="titulo-historia">
+            <div class="container about-grid">
+
+                <header>
+                    <p class="eyebrow">Nossa essência</p>
+                    <h2 id="titulo-historia">Uma paixão que vai além da xícara.</h2>
+                </header>
+
+                <div class="about-text">
+                    <p>
+                        O Café Experience nasceu da paixão por cafés
+                        especiais e pela valorização dos pequenos
+                        momentos da vida.
+                    </p>
+                    <p>
+                        Acreditamos que cada xícara conta uma história.
+                        Por isso, buscamos proporcionar uma experiência
+                        única, combinando qualidade, aroma e sabor
+                        em cada detalhe.
+                    </p>
+                </div>
+
+            </div>
+        </section>
+
+
+        <!-- PRODUTOS -->
+        <section class="section products" id="produtos" aria-labelledby="titulo-produtos">
+            <div class="container">
+
+                <header class="section-header">
+                    <p class="eyebrow">Nossa seleção</p>
+                    <h2 id="titulo-produtos">Descubra nossos cafés</h2>
+                    <p>Sabores selecionados para despertar seus sentidos.</p>
+                </header>
+
+                <ul class="products-grid">
+
+                    <!-- PRODUTO 1 -->
+                    <li>
+                        <article class="product-card">
+                            <div class="product-media">
+                                <img
+                                    src="https://images.unsplash.com/photo-1510707577719-ae7c14805e3a?w=700&q=80&auto=format"
+                                    width="700" height="525"
+                                    alt="Xícara de café espresso"
+                                    loading="lazy" decoding="async">
+                            </div>
+                            <div class="product-info">
+                                <p class="product-category">Café especial</p>
+                                <h3>Café Espresso</h3>
+                                <p class="product-description">
+                                    Intenso, encorpado e com aroma marcante.
+                                    Uma experiência para os amantes de café.
+                                </p>
+                                <div class="product-footer">
+                                    <p class="product-price"><span class="sr-only">Preço: </span>R$ 8,00</p>
+                                    <a href="#contato" class="product-link">
+                                        Conhecer <span class="sr-only">o Café Espresso</span>
+                                    </a>
+                                </div>
+                                <button type="button" class="btn btn-primary add-to-cart" data-id="1">
+                                    Adicionar ao carrinho <span class="sr-only">: Café Espresso</span>
+                                </button>
+                            </div>
+                        </article>
+                    </li>
+
+                    <!-- PRODUTO 2 -->
+                    <li>
+                        <article class="product-card">
+                            <div class="product-media">
+                                <img
+                                    src="https://images.unsplash.com/photo-1570968915860-54d5c301fa9f?w=700&q=80&auto=format"
+                                    width="700" height="525"
+                                    alt="Cappuccino com arte de leite"
+                                    loading="lazy" decoding="async">
+                            </div>
+                            <div class="product-info">
+                                <p class="product-category">Café especial</p>
+                                <h3>Cappuccino</h3>
+                                <p class="product-description">
+                                    Uma combinação cremosa de café,
+                                    leite e uma textura irresistível.
+                                </p>
+                                <div class="product-footer">
+                                    <p class="product-price"><span class="sr-only">Preço: </span>R$ 12,00</p>
+                                    <a href="#contato" class="product-link">
+                                        Conhecer <span class="sr-only">o Cappuccino</span>
+                                    </a>
+                                </div>
+                                <button type="button" class="btn btn-primary add-to-cart" data-id="2">
+                                    Adicionar ao carrinho <span class="sr-only">: Cappuccino</span>
+                                </button>
+                            </div>
+                        </article>
+                    </li>
+
+                    <!-- PRODUTO 3 -->
+                    <li>
+                        <article class="product-card">
+                            <div class="product-media">
+                                <img
+                                    src="https://images.unsplash.com/photo-1461023058943-07fcbe16d735?w=700&q=80&auto=format"
+                                    width="700" height="525"
+                                    alt="Café gelado servido em copo de vidro"
+                                    loading="lazy" decoding="async">
+                            </div>
+                            <div class="product-info">
+                                <p class="product-category">Café especial</p>
+                                <h3>Café Gelado</h3>
+                                <p class="product-description">
+                                    Refrescante, equilibrado e perfeito
+                                    para momentos especiais.
+                                </p>
+                                <div class="product-footer">
+                                    <p class="product-price"><span class="sr-only">Preço: </span>R$ 15,00</p>
+                                    <a href="#contato" class="product-link">
+                                        Conhecer <span class="sr-only">o Café Gelado</span>
+                                    </a>
+                                </div>
+                                <button type="button" class="btn btn-primary add-to-cart" data-id="3">
+                                    Adicionar ao carrinho <span class="sr-only">: Café Gelado</span>
+                                </button>
+                            </div>
+                        </article>
+                    </li>
+
+                </ul>
+
+            </div>
+        </section>
+
+
+        <!-- CONTATO -->
+        <section class="section contact" id="contato" aria-labelledby="titulo-contato">
+            <div class="container contact-content">
+
+                <p class="eyebrow">Fale conosco</p>
+                <h2 id="titulo-contato">Sua próxima experiência começa aqui.</h2>
+                <p>Entre em contato e conheça mais sobre o universo Café Experience.</p>
+
+                <div class="contact-actions">
+                    <button type="button" id="btn-contato" class="btn btn-primary">Quero conhecer</button>
+                    <!-- O número do WhatsApp é configurado no início do script.js -->
+                    <a href="https://wa.me/+5575992398721" class="btn btn-ghost">Falar pelo WhatsApp</a>
+                </div>
+
+                <!-- TROQUE pelo e-mail real -->
+                <p class="contact-email">
+                    <a href="mailto:contato@exemplo.com">contato@exemplo.com</a>
+                </p>
+
+            </div>
+        </section>
+
+    </main>
+
+
+    <!-- RODAPÉ -->
+    <footer class="footer">
+        <div class="container">
+
+            <div class="footer-top">
+                <div>
+                    <a href="#inicio" class="logo">Café <span>Experience</span></a>
+                    <p>Mais que café, uma experiência em cada xícara.</p>
+                </div>
+
+                <nav aria-label="Menu do rodapé">
+                    <ul class="footer-links">
+                        <li><a href="#historia">Nossa História</a></li>
+                        <li><a href="#produtos">Produtos</a></li>
+                        <li><a href="#contato">Contato</a></li>
+                    </ul>
+                </nav>
+            </div>
+
+            <p class="footer-bottom">&copy; 2026 Café Experience. Todos os direitos reservados.</p>
+
+        </div>
+    </footer>
+
+
+    <!-- CARRINHO (painel lateral) -->
+    <dialog class="cart-drawer" id="carrinho" aria-labelledby="titulo-carrinho">
+        <div class="cart-panel">
+
+            <div class="cart-header">
+                <h2 id="titulo-carrinho">Meu Carrinho</h2>
+                <button type="button" class="icon-button" id="fechar-carrinho" aria-label="Fechar carrinho">
+                    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                        <path d="m6 6 12 12M18 6 6 18" />
+                    </svg>
+                </button>
+            </div>
+
+            <div class="cart-body" id="lista-carrinho">
+                <p class="cart-empty">Seu carrinho está vazio.</p>
+            </div>
+
+            <div class="cart-footer">
+                <p class="cart-total">
+                    <span>Total</span>
+                    <strong id="total-carrinho">R$ 0,00</strong>
+                </p>
+                <button type="button" class="btn btn-primary" id="finalizar-pedido" disabled>
+                    Finalizar pedido pelo WhatsApp
+                </button>
+                <p class="cart-notice" id="mensagem-pedido" role="alert"></p>
+                <button type="button" class="btn btn-ghost" id="continuar-comprando">Continuar comprando</button>
+            </div>
+
+            <p class="sr-only" role="status" id="status-carrinho"></p>
+        </div>
+    </dialog>
+
+    <!-- Avisos rápidos (substituem os alert) -->
+    <div class="toast" id="aviso" role="status" aria-live="polite"></div>
+
+</body>
+
+</html>
