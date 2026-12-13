@@ -9,6 +9,12 @@ import {
     calcularTotal
 } from "./carrinho.js";
 
+import {
+    validarNome,
+    validarPreco,
+    validarProduto
+} from "./validacoes.js";
+
 /* ========================================
    1. CONFIGURAÇÕES
 ======================================== */
@@ -396,3 +402,29 @@ document.documentElement.classList.add("js");
 atualizarCarrinho();
 
 console.log("Café Experience iniciado com sucesso!");
+
+
+
+
+
+function cadastrarProduto(nome, preco) {
+    try {
+        if (!validarNome(nome)) {
+            throw new Error("O nome do produto é obrigatório!");
+        }
+
+        if (!validarPreco(preco)) {
+            throw new Error("O preço precisa ser maior que zero!");
+        }
+
+        console.log("Produto cadastrado com sucesso!");
+
+    } catch (erro) {
+        console.error("Falha no cadastro:", erro.message);
+    }
+}
+
+// Testes da validação
+
+
+

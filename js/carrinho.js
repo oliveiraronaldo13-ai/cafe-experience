@@ -44,22 +44,31 @@ function salvarCarrinho() {
 // O carrinho começa com os dados recuperados
 export const carrinho = carregarCarrinho();
 
-// Adiciona um produto
+// Adiciona um produto ao carrinho
 export function adicionarProduto(id) {
-    const produto = produtos.find(function(item) {
-        return item.id === id;
-    });
+    try {
+        const produto = produtos.find(function(item) {
+            return item.id === id;
+        });
 
-    if (!produto) {
-        console.log("Produto não encontrado!");
+        if (!produto) {
+            throw new Error("Produto não encontrado!");
+        }
+
+        if (produto.preco <= 0) {
+            throw new Error("O preço do produto deve ser maior que zero!");
+        }
+
+        carrinho.push(produto);
+
+        salvarCarrinho();
+
+        return produto;
+
+    } catch (erro) {
+        console.error("Erro ao adicionar produto:", erro.message);
         return null;
     }
-
-    carrinho.push(produto);
-
-    salvarCarrinho();
-
-    return produto;
 }
 
 // Conta quantas unidades existem de um produto
