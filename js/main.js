@@ -27,6 +27,25 @@ const formProduto = document.querySelector("#form-produto");
 const campoNomeProduto = document.querySelector("#nome-produto");
 const campoPrecoProduto = document.querySelector("#preco-produto");
 const mensagemCadastro = document.querySelector("#mensagem-cadastro");
+const campoImagemProduto = document.querySelector("#imagem-produto");
+const previewImagem = document.querySelector("#preview-imagem");
+
+// PRÉ-VISUALIZAÇÃO DA IMAGEM
+campoImagemProduto.addEventListener("input", function() {
+    const url = campoImagemProduto.value.trim();
+
+    if (url) {
+        previewImagem.src = url;
+        previewImagem.style.display = "block";;
+    } else {
+        previewImagem.src = "";
+        previewImagem.style.display = "none";
+    }
+});
+
+previewImagem.addEventListener("error", function() {
+    previewImagem.hidden = true;
+});
 
 // Evento de cadastro de produtos
 formProduto?.addEventListener("submit", function(event) {
@@ -48,6 +67,8 @@ formProduto?.addEventListener("submit", function(event) {
     atualizarCarrinho();
 
     formProduto.reset();
+    previewImagem.src = "";
+    previewImagem.hidden = true;
 
     mensagemCadastro.textContent =
         "Produto cadastrado com sucesso!";
@@ -75,7 +96,6 @@ const formatoReal = new Intl.NumberFormat("pt-BR", {
 const header = document.querySelector(".header");
 const botaoMenu = document.querySelector("#botao-menu");
 const menu = document.querySelector("#menu-principal");
-const campoImagemProduto = document.querySelector("#imagem-produto");
 const gaveta = document.querySelector("#carrinho");
 const lista = document.querySelector("#lista-carrinho");
 const totalElemento = document.querySelector("#total-carrinho");
