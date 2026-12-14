@@ -93,6 +93,17 @@ export function removerProduto(id, todas = false) {
     salvarCarrinho();
 }
 
+// Remove todas as unidades de um produto pelo ID
+export function removerProdutoDoCarrinho(id) {
+    for (let i = carrinho.length - 1; i >= 0; i--) {
+        if (carrinho[i].id === id) {
+            carrinho.splice(i, 1);
+        }
+    }
+
+    salvarCarrinho();
+}
+
 // Calcula o valor total
 export function calcularTotal() {
     let total = 0;

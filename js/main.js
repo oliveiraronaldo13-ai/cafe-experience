@@ -1,10 +1,17 @@
 
-import { produtos } from "./produtos.js";
+import {
+    produtos,
+    produtosIniciais,
+    cadastrarNovoProduto,
+    editarProduto,
+    excluirProduto
+} from "./produtos.js";
 
 import {
     carrinho,
     adicionarProduto,
     removerProduto,
+    removerProdutoDoCarrinho,
     contarUnidades,
     calcularTotal
 } from "./carrinho.js";
@@ -14,6 +21,39 @@ import {
     validarPreco,
     validarProduto
 } from "./validacoes.js";
+
+// Elementos do cadastro de produtos
+const formProduto = document.querySelector("#form-produto");
+const campoNomeProduto = document.querySelector("#nome-produto");
+const campoPrecoProduto = document.querySelector("#preco-produto");
+const mensagemCadastro = document.querySelector("#mensagem-cadastro");
+
+// Evento de cadastro de produtos
+formProduto?.addEventListener("submit", function(event) {
+    event.preventDefault();
+
+    const nome = campoNomeProduto.value.trim();
+    const preco = Number(campoPrecoProduto.value);
+    const imagem = campoImagemProduto.value.trim();
+    const resultado = validarProduto(nome, preco);
+
+    if (resultado !== "Produto válido!") {
+        mensagemCadastro.textContent = resultado;
+        return;
+    }
+
+    const novoProduto = cadastrarNovoProduto(nome, preco, imagem);
+
+    renderizarProdutos();
+    atualizarCarrinho();
+
+    formProduto.reset();
+
+    mensagemCadastro.textContent =
+        "Produto cadastrado com sucesso!";
+
+    console.log("Novo produto cadastrado:", novoProduto);
+});
 
 /* ========================================
    1. CONFIGURAÇÕES
@@ -31,10 +71,11 @@ const formatoReal = new Intl.NumberFormat("pt-BR", {
    2. ELEMENTOS DO HTML
 ======================================== */
 
+
 const header = document.querySelector(".header");
 const botaoMenu = document.querySelector("#botao-menu");
 const menu = document.querySelector("#menu-principal");
-
+const campoImagemProduto = document.querySelector("#imagem-produto");
 const gaveta = document.querySelector("#carrinho");
 const lista = document.querySelector("#lista-carrinho");
 const totalElemento = document.querySelector("#total-carrinho");
@@ -45,7 +86,7 @@ const statusCarrinho = document.querySelector("#status-carrinho");
 const aviso = document.querySelector("#aviso");
 const botaoFinalizar = document.querySelector("#finalizar-pedido");
 const mensagemPedido = document.querySelector("#mensagem-pedido");
-
+const listaProdutos = document.querySelector(".products-grid");
 const linkWhatsApp = document.querySelector(
     '.contact-actions a[href^="https://wa.me/"]'
 );
@@ -70,6 +111,86 @@ function mostrarAviso(mensagem) {
 /* ========================================
    4. INTERFACE DO CARRINHO
 ======================================== */
+
+
+function renderizarProdutos() {
+    if (!listaProdutos) return;
+
+    listaProdutos.innerHTML = "";
+
+    produtos.forEach(function(produto) {
+        const item = document.createElement("li");
+
+        const imagem = produto.imagem || "";
+        const textoAlternativo = produto.alt || `Imagem ilustrativa de ${produto.nome}`;
+        const categoria = produto.categoria || "Café especial";
+        const descricao = produto.descricao || "Preparado com qualidade especial.";
+
+        item.innerHTML = `
+            <article class="product-card">
+
+                <div class="product-media">
+                    <img
+                        src="${imagem}"
+                        width="700"
+                        height="525"
+                        alt="${textoAlternativo}"
+                        loading="lazy"
+                        decoding="async">
+                </div>
+
+                <div class="product-info">
+
+                    <p class="product-category">${categoria}</p>
+
+                    <h3>${produto.nome}</h3>
+
+                    <p class="product-description">
+                        ${descricao}
+                    </p>
+
+                    <div class="product-footer">
+                        <p class="product-price">
+                            <span class="sr-only">Preço: </span>
+                            ${formatoReal.format(produto.preco)}
+                        </p>
+
+                        <a href="#contato" class="product-link">
+                            Conhecer
+                        </a>
+                    </div>
+
+                    <button
+                        class="add-to-cart"
+                        data-id="${produto.id}"
+                        type="button">
+                        Adicionar ao carrinho
+                    </button>
+
+                    <div class="product-actions">
+                        <button
+                            class="editar-produto"
+                            data-id="${produto.id}"
+                            type="button">
+                            Editar
+                        </button>
+
+                        <button
+                            class="excluir-produto"
+                            data-id="${produto.id}"
+                            type="button">
+                            Excluir
+                        </button>
+                    </div>
+
+                </div>
+            </article>
+        `;
+
+        listaProdutos.appendChild(item);
+    });
+}
+
 
 function criarItem(produto, quantidade) {
     return `
@@ -152,24 +273,22 @@ function atualizarCarrinho() {
    5. ADICIONAR PRODUTOS
 ======================================== */
 
-document.querySelectorAll(".add-to-cart").forEach(function(botao) {
+document.addEventListener("click", function(evento) {
+    const botao = evento.target.closest(".add-to-cart");
 
-    botao.addEventListener("click", function() {
+    if (!botao) return;
 
-        const id = Number(botao.dataset.id);
+    const id = Number(botao.dataset.id);
 
-        const produto = adicionarProduto(id);
+    const produto = adicionarProduto(id);
 
-        if (!produto) return;
+    if (!produto) return;
 
-        atualizarCarrinho();
+    atualizarCarrinho();
 
-        mostrarAviso(
-            `${produto.nome} adicionado ao carrinho!`
-        );
-
-    });
-
+    mostrarAviso(
+        `${produto.nome} adicionado ao carrinho!`
+    );
 });
 
 /* ========================================
@@ -399,32 +518,83 @@ document.querySelector("#btn-contato")
 
 document.documentElement.classList.add("js");
 
+renderizarProdutos();
+
 atualizarCarrinho();
 
 console.log("Café Experience iniciado com sucesso!");
 
-
-
-
-
-function cadastrarProduto(nome, preco) {
-    try {
-        if (!validarNome(nome)) {
-            throw new Error("O nome do produto é obrigatório!");
-        }
-
-        if (!validarPreco(preco)) {
-            throw new Error("O preço precisa ser maior que zero!");
-        }
-
-        console.log("Produto cadastrado com sucesso!");
-
-    } catch (erro) {
-        console.error("Falha no cadastro:", erro.message);
-    }
-}
-
 // Testes da validação
 
+document.addEventListener("click", function(evento) {
 
+    const botaoEditar = evento.target.closest(".editar-produto");
+    const botaoExcluir = evento.target.closest(".excluir-produto");
 
+    // EDITAR PRODUTO
+    if (botaoEditar) {
+        const id = Number(botaoEditar.dataset.id);
+
+        const produto = produtos.find(function(item) {
+            return item.id === id;
+        });
+
+        if (!produto) return;
+
+        const novoNome = prompt("Novo nome:", produto.nome);
+
+        if (novoNome === null) return;
+
+        const novoPreco = prompt("Novo preço:", produto.preco);
+
+        if (novoPreco === null) return;
+
+        const nome = novoNome.trim();
+        const preco = Number(novoPreco);
+
+        const resultado = validarProduto(nome, preco);
+
+        if (resultado !== "Produto válido!") {
+            alert(resultado);
+            return;
+        }
+
+        try {
+            editarProduto(id, nome, preco);
+
+            renderizarProdutos();
+            atualizarCarrinho();
+
+            alert("Produto atualizado com sucesso!");
+
+        } catch (erro) {
+            alert(erro.message);
+        }
+    }
+
+    // EXCLUIR PRODUTO
+    if (botaoExcluir) {
+        const id = Number(botaoExcluir.dataset.id);
+
+        const confirmar = confirm(
+            "Deseja realmente excluir este produto?"
+        );
+
+        if (!confirmar) return;
+
+        try {
+            excluirProduto(id);
+
+            removerProdutoDoCarrinho(id);
+
+            renderizarProdutos();
+            atualizarCarrinho();
+
+            alert("Produto excluído com sucesso!");
+
+        } catch (erro) {
+            alert(erro.message);
+        }
+    }
+
+});

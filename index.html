@@ -132,6 +132,73 @@
 
 
         <!-- PRODUTOS -->
+
+    <section id="cadastro-produtos">
+        <div class="container">
+
+            <h2>Cadastrar novo produto</h2>
+
+            <form id="form-produto">
+
+                <div>
+                    <label for="nome-produto">
+                        Nome do produto
+                    </label>
+
+                    <input
+                        type="text"
+                        id="nome-produto"
+                        placeholder="Ex: Chocolate Quente"
+                        required
+                    >
+                </div>
+
+                <div>
+                    <label for="preco-produto">
+                        Preço do produto
+                    </label>
+
+                    <input
+                        type="number"
+                        id="preco-produto"
+                        placeholder="Ex: 15.00"
+                        min="0.01"
+                        step="0.01"
+                        required
+                    >
+                </div>
+
+
+                <div>
+                    <label for="imagem-produto">URL da imagem</label>
+                    <input
+                        type="url"
+                        id="imagem-produto"
+                        placeholder="https://exemplo.com/imagem.jpg">
+                </div>
+
+                <div class="preview-container">
+                    <p>Pré-visualização da imagem:</p>
+
+                    <img
+                        id="preview-imagem"
+                        src=""
+                        alt="Pré-visualização do produto"
+                        hidden>
+                </div>
+
+
+                <button type="submit">
+                    Cadastrar produto
+                </button>
+
+            </form>
+
+            <p id="mensagem-cadastro" aria-live="polite"></p>
+
+        </div>
+    </section>
+
         <section class="section products" id="produtos" aria-labelledby="titulo-produtos">
             <div class="container">
 
