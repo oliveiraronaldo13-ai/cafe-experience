@@ -34,7 +34,7 @@ const mensagemImagem = document.querySelector("#mensagem-imagem");
 // PRÉ-VISUALIZAÇÃO DA IMAGEM
 campoImagemProduto.addEventListener("input", function() {
     const url = campoImagemProduto.value.trim();
-    
+
     mensagemImagem.textContent = "";
 
     if (url) {
@@ -53,12 +53,38 @@ previewImagem.addEventListener("error", function() {
 });
 
 // Evento de cadastro de produtos
-formProduto?.addEventListener("submit", function(event) {
+function validarEnderecoImagem(url) {
+    if (!url) {
+        return true;
+    }
+
+    try {
+        const endereco = new URL(url);
+
+        return (
+            endereco.protocol === "https:" ||
+            endereco.protocol === "http:"
+        );
+
+    } catch (erro) {
+        return false;
+    }
+}
+
+formProduto.addEventListener("submit", function(event) {
     event.preventDefault();
 
     const nome = campoNomeProduto.value.trim();
     const preco = Number(campoPrecoProduto.value);
     const imagem = campoImagemProduto.value.trim();
+
+    if (!validarEnderecoImagem(imagem)) {
+        mensagemImagem.textContent = "Informe um endereço de imagem válido usando HTTP ou HTTPS.";
+        return;
+    }
+
+    mensagemImagem.textContent = "";
+
     const resultado = validarProduto(nome, preco);
 
     if (resultado !== "Produto válido!") {
