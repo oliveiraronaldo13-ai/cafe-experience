@@ -29,10 +29,13 @@ const campoPrecoProduto = document.querySelector("#preco-produto");
 const mensagemCadastro = document.querySelector("#mensagem-cadastro");
 const campoImagemProduto = document.querySelector("#imagem-produto");
 const previewImagem = document.querySelector("#preview-imagem");
+const mensagemImagem = document.querySelector("#mensagem-imagem");
 
 // PRÉ-VISUALIZAÇÃO DA IMAGEM
 campoImagemProduto.addEventListener("input", function() {
     const url = campoImagemProduto.value.trim();
+    
+    mensagemImagem.textContent = "";
 
     if (url) {
         previewImagem.src = url;
@@ -44,7 +47,9 @@ campoImagemProduto.addEventListener("input", function() {
 });
 
 previewImagem.addEventListener("error", function() {
-    previewImagem.hidden = true;
+    previewImagem.style.display = "none";
+
+    mensagemImagem.textContent = "Não foi possível carregar esta imagem. Verifique o endereço informado.";
 });
 
 // Evento de cadastro de produtos
