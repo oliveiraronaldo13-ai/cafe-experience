@@ -89,10 +89,22 @@ function carregarProdutos() {
 
 // Salva o catálogo completo
 function salvarProdutos() {
-    localStorage.setItem(
-        CHAVE_PRODUTOS,
-        JSON.stringify(produtos)
-    );
+    try {
+        localStorage.setItem(
+            CHAVE_PRODUTOS,
+            JSON.stringify(produtos)
+        );
+
+        return true;
+
+    } catch (erro) {
+        console.error("Erro ao salvar produtos:", erro);
+
+        return false;
+
+    } finally {
+        console.log("Operação de armazenamento finalizada.");
+    }
 }
 
 // Catálogo carregado ao iniciar o sistema
@@ -111,7 +123,13 @@ export function cadastrarNovoProduto(nome, preco, imagem) {
     };
 
     produtos.push(novoProduto);
-    salvarProdutos();
+
+    const salvou = salvarProdutos();
+
+    if (!salvou) {
+        produtos.pop();
+        throw new Error("Não foi possível salvar o produto.");
+    }
 
     return novoProduto;
 }
@@ -125,12 +143,22 @@ export function editarProduto(id, novoNome, novoPreco) {
         throw new Error("Produto não encontrado!");
     }
 
+    const nomeAnterior = produto.nome;
+    const precoAnterior = produto.preco;
+
     produto.nome = novoNome;
     produto.preco = novoPreco;
 
-    salvarProdutos();
+    const salvou = salvarProdutos();
 
-    return produto;
+    if (!salvou) {
+        produto.nome = nomeAnterior;
+        produto.preco = precoAnterior;
+
+        throw new Error("Não foi possível salvar a edição.");
+}
+
+return produto;
 }
 
 // Exclui um produto do catálogo
@@ -143,9 +171,15 @@ export function excluirProduto(id) {
         throw new Error("Produto não encontrado!");
     }
 
-    produtos.splice(indice, 1);
+    const produtoRemovido = produtos.splice(indice, 1)[0];
 
-    salvarProdutos();
+    const salvou = salvarProdutos();
 
-    return true;
+    if (!salvou) {
+        produtos.splice(indice, 0, produtoRemovido);
+
+        throw new Error("Não foi possível salvar a exclusão.");
+}
+
+return true;
 }
